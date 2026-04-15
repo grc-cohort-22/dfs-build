@@ -1,3 +1,4 @@
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,28 @@ public class Build {
    * @param k the maximum word length (exclusive)
    */
   public static void printShortWords(Vertex<String> vertex, int k) {
+    
+    if(vertex == null){System.out.println("");} else{
+      Set<Vertex<String>> set =  printShortWords(vertex, k, new HashSet<>() );
+    for (Vertex<String> neighbor : set) {
+        if(neighbor.data.length() < k){
+          System.out.println(neighbor.data);
+        }
+    }
+  }
+    
+  }
+
+  private static Set<Vertex<String>> printShortWords(Vertex<String> vertex, int k, Set<Vertex<String>> set){
+    if(set.contains(vertex)) return new HashSet<>();
+    // System.out.println(vertex.data);
+    set.add(vertex);
+
+    for(Vertex<String> neighbor : vertex.neighbors){
+        printShortWords(neighbor, k, set);
+    }
+
+    return set;
   }
 
   /**
@@ -23,7 +46,34 @@ public class Build {
    * @return the longest reachable word, or an empty string if the vertex is null
    */
   public static String longestWord(Vertex<String> vertex) {
-    return "";
+    int longest = Integer.MIN_VALUE;
+    String longestWord = "";
+
+    Set<Vertex<String>> set = longestWord(vertex, new HashSet<>());
+
+    for (Vertex<String> neighbor : set) {
+      if(neighbor.data.length() > longest){
+          longest = neighbor.data.length();
+          longestWord = neighbor.data;
+      } 
+    }
+
+
+    return longestWord;
+  }
+
+  private static Set<Vertex<String>> longestWord(Vertex<String> vertex, Set<Vertex<String>> set){
+    if(vertex == null) return  new HashSet<>();
+
+    if(set.contains(vertex)) return new HashSet<>();
+
+    set.add(vertex);
+
+    for(Vertex<String> neighbor : vertex.neighbors){
+      longestWord(neighbor, set);
+    }
+
+    return set;
   }
 
   /**
@@ -34,6 +84,23 @@ public class Build {
    * @param <T> the type of values stored in the vertices
    */
   public static <T> void printSelfLoopers(Vertex<T> vertex) {
+      printSelfLoopers(vertex, new HashSet<>());
+  }
+
+  private static <T> Set<Vertex<T>> printSelfLoopers(Vertex<T> vertex, Set<Vertex<T>> set){
+    if(vertex == null) return new HashSet<>();
+    if(set.contains(vertex)) return set;
+
+    set.add(vertex);
+
+    for (Vertex<T> neighbor : vertex.neighbors) {
+      if(set.contains(neighbor)){
+        System.out.println(neighbor.data);
+      }
+      printSelfLoopers(neighbor, set);
+    }
+
+    return set;
   }
 
   /**
@@ -45,7 +112,26 @@ public class Build {
    * @return true if the destination is reachable from the start, false otherwise
    */
   public static boolean canReach(Airport start, Airport destination) {
+    if(start == destination) return true;
+
+    Set<Airport> set = canReach(start, new HashSet<>());
+
+    if(set.contains(start) && set.contains(destination)) return true;
+
     return false;
+  }
+
+  private static Set<Airport> canReach(Airport start, Set<Airport> set){
+    if(start == null) return new HashSet<>();
+    if(set.contains(start)) return new HashSet<>();
+
+    set.add(start);
+
+    for (Airport airport : start.getOutboundFlights()) {
+      canReach(airport, set);
+    }
+
+    return set;
   }
 
   /**
@@ -58,6 +144,37 @@ public class Build {
    * @return a set of values that cannot be reached from the starting value
    */
   public static <T> Set<T> unreachable(Map<T, List<T>> graph, T starting) {
-    return new HashSet<>();
+    Set<T> unreachable = new HashSet<>();
+    if(!graph.containsKey(starting)){
+      for(T key : graph.keySet()){
+        unreachable.add(key);
+      }
+      return unreachable;
+    };
+    Set<T> set = unreachable(graph, starting, new HashSet<>());
+    
+    System.out.println(set);
+  
+    for(T key : graph.keySet()){
+      if(!set.contains(key)){
+        // System.out.println(key);
+        unreachable.add(key);
+      } 
+    }
+
+    return unreachable;
+  }
+
+  private static <T> Set<T> unreachable(Map<T, List<T>> graph, T starting, Set<T> set){
+    if(set.contains(starting)) return set;
+
+    set.add(starting);
+
+    for(T  neighbor : graph.get(starting)){
+        unreachable(graph, neighbor, set);
+      
+    }
+
+    return set;
   }
 }
