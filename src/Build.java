@@ -14,6 +14,14 @@ public class Build {
    * @param k the maximum word length (exclusive)
    */
   public static void printShortWords(Vertex<String> vertex, int k) {
+    printShortWords(vertex, k, new HashSet<>());
+  }
+
+  private static void printShortWords(Vertex<String> vertex, int k, Set<String> seen) {
+    if(vertex == null || seen.contains(vertex.data)) return;
+    seen.add(vertex.data);
+    if (vertex.data.length() < k) { System.out.println(vertex.data); }
+    for(Vertex<String> neighbor : vertex.neighbors) { printShortWords(neighbor, k, seen); }
   }
 
   /**
@@ -23,7 +31,18 @@ public class Build {
    * @return the longest reachable word, or an empty string if the vertex is null
    */
   public static String longestWord(Vertex<String> vertex) {
-    return "";
+    return longestWord(vertex, new HashSet<>());
+  }
+
+  private static String longestWord(Vertex<String> vertex, Set<String> seen) {
+    if(vertex == null || seen.contains(vertex.data)) return "";
+    seen.add(vertex.data);
+    String longest = vertex.data;
+    for(Vertex<String> neighbor : vertex.neighbors) { 
+      String longestNeighbor = longestWord(neighbor, seen);
+      if (longestNeighbor.length() > longest.length()) { longest = longestNeighbor; }
+      }
+      return longest;
   }
 
   /**
@@ -34,6 +53,16 @@ public class Build {
    * @param <T> the type of values stored in the vertices
    */
   public static <T> void printSelfLoopers(Vertex<T> vertex) {
+    printSelfLoopers(vertex, new HashSet<>());
+  }
+
+  private static <T> void printSelfLoopers(Vertex<T> vertex, Set<T> seen) {
+    if(vertex == null || seen.contains(vertex.data)) return;
+    seen.add(vertex.data);
+    for(Vertex<T> neighbor : vertex.neighbors) { 
+      if(neighbor.data == vertex.data) { System.out.println(vertex.data); }
+      printSelfLoopers(neighbor, seen);
+    }
   }
 
   /**
@@ -45,6 +74,14 @@ public class Build {
    * @return true if the destination is reachable from the start, false otherwise
    */
   public static boolean canReach(Airport start, Airport destination) {
+    return canReach(start, destination, new HashSet<>());
+  }
+
+  public static boolean canReach(Airport start, Airport destination, Set<Airport> seen) {
+    if(start == destination) return true;
+    if(start == null || seen.contains(start)) return false;
+    seen.add(start);
+    for(Airport connecting : start.getOutboundFlights()) { if(canReach(connecting, destination, seen)) return true; }
     return false;
   }
 
@@ -58,6 +95,15 @@ public class Build {
    * @return a set of values that cannot be reached from the starting value
    */
   public static <T> Set<T> unreachable(Map<T, List<T>> graph, T starting) {
-    return new HashSet<>();
+    Set<T> reached = unreachable(graph, starting, new HashSet<>());
+    for(T vertex : reached){ if(graph.containsKey(vertex)) { graph.remove(vertex); } }
+    return graph.keySet();
+  }
+
+  private static <T> Set<T> unreachable(Map<T, List<T>> graph, T starting, Set<T> seen) {
+    if(starting == null || seen.contains(starting) || !graph.containsKey(starting)) return seen;
+    seen.add(starting);
+    for(T neighbor : graph.get(starting)) { unreachable(graph, neighbor, seen); }
+    return seen;
   }
 }
